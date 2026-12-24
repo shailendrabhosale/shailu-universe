@@ -7,7 +7,7 @@ const BRAND: Partial<Record<IconKey, { path: string }>> = {
 }
 
 /** Line glyphs for site sections (24px grid, stroke-based). */
-export type Glyph = 'game' | 'live' | 'camera' | 'peak' | 'trophy' | 'hub' | 'mail' | 'arrow' | 'globe' | 'play'
+export type Glyph = 'game' | 'live' | 'camera' | 'peak' | 'trophy' | 'hub' | 'mail' | 'arrow' | 'globe' | 'play' | 'lookout'
 
 export const GLYPH: Record<Glyph, string> = {
   game: 'M6 9h12a4 4 0 0 1 3.9 4.8l-.8 3.6a2.4 2.4 0 0 1-4.2 1L15 16H9l-1.9 2.4a2.4 2.4 0 0 1-4.2-1l-.8-3.6A4 4 0 0 1 6 9Zm2 2.5v3M6.5 13h3M15.5 12.2h.01M17.5 14.2h.01',
@@ -20,6 +20,7 @@ export const GLYPH: Record<Glyph, string> = {
   arrow: 'M7 17 17 7m-8 0h8v8',
   globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm-9 9h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3Z',
   play: 'M8 5.5v13l10.5-6.5L8 5.5Z',
+  lookout: 'M6.5 14.5a3 3 0 1 0 0 .01M17.5 14.5a3 3 0 1 0 0 .01M9.5 14.5h5M4.5 12l2-6h3l1 4M19.5 12l-2-6h-3l-1 4M10.5 10h3',
 }
 
 export function GlyphIcon({ name, size = 20, className }: { name: Glyph; size?: number; className?: string }) {

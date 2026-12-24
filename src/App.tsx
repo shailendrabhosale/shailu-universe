@@ -1,17 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { SITE, PLATFORMS, GAMING, STREAM, VIDEOS, TRAILS, MILESTONES, HOBBIES, type Platform, type Video } from './data/site'
 import { BrandIcon, GlyphIcon } from './components/Icon'
-import { Hive, type HiveCell } from './components/Hive'
-import { Section, PlaceholderTag, SHOW_PLACEHOLDERS, card } from './components/ui'
-
-const NAV: HiveCell[] = [
-  { href: '#gaming', label: 'Gaming', glyph: 'game' },
-  { href: '#streams', label: 'Streams', glyph: 'live' },
-  { href: '#vlogs', label: 'Vlogs', glyph: 'camera' },
-  { href: '#trails', label: 'Trails', glyph: 'peak' },
-  { href: '#wins', label: 'Wins', glyph: 'trophy' },
-  { href: '#links', label: 'Links', glyph: 'hub' },
-]
+import { Section, PlaceholderTag, SHOW_PLACEHOLDERS } from './components/ui'
+import { Hero } from './components/Hero'
+import { Blog } from './blog/Blog'
+import { Controller, Profile, Badge } from './art/Sketches'
+import { REGIONS, type RegionKey } from './art/regions'
+import { ProgressRail } from './components/ProgressRail'
 
 const fmtDate = (iso: string | null) => {
   if (!iso) return null
@@ -21,43 +16,39 @@ const fmtDate = (iso: string | null) => {
     .format(new Date(y, m - 1, d || 1))
 }
 
-const visible = <T,>(items: T[], isPlaceholder: (t: T) => boolean) =>
+const visible = <T,>(items: readonly T[], isPlaceholder: (t: T) => boolean) =>
   items.filter(t => SHOW_PLACEHOLDERS || !isPlaceholder(t))
 
-const btn = 'inline-flex items-center gap-2 min-h-11 rounded-full px-5 font-semibold transition-colors'
+const host = (u: string) => new URL(u).host
 
-function PlatformButton({ p }: { p: Platform }) {
-  if (!p.url) {
-    return (
-      <span className={`${btn} border-2 border-dashed border-night-ink/40 text-night-ink/70`}>
-        <BrandIcon name={p.icon} size={18} /> Add {p.label} link
-      </span>
-    )
-  }
-  return (
-    <a href={p.url} target="_blank" rel="noopener noreferrer me"
-      className={`${btn} bg-honey text-night hover:bg-white`}>
-      <BrandIcon name={p.icon} size={18} /> {p.label}
-    </a>
-  )
-}
+const TAG_BG: Record<Video['tag'], string> = { vlog: '#c4ebef', gaming: '#e9e5ff', hike: '#dbf1dd', short: '#ffe1e5' }
+
+const NAV = [['#gaming', 'Gaming'], ['#streams', 'Streams'], ['#vlogs', 'Vlogs'], ['#trails', 'Trails'], ['#wins', 'Wins'], ['#blog', 'Blog'], ['#links', 'Links']] as const
 
 function Header() {
+  const [top, setTop] = useState(true)
+  useEffect(() => {
+    const on = () => setTop(window.scrollY < 40)
+    on(); window.addEventListener('scroll', on, { passive: true })
+    return () => window.removeEventListener('scroll', on)
+  }, [])
   return (
-    <header className="sticky top-0 z-20 bg-night/95 text-night-ink backdrop-blur border-b border-white/10">
-      <div className="mx-auto max-w-[1180px] px-4 sm:px-6 h-16 flex items-center gap-4">
-        <a href="#top" className="font-display font-bold text-[20px] no-underline shrink-0">
-          {SITE.name}<span className="text-honey">.</span>
+    <header className={`site-header fixed top-0 inset-x-0 z-30 border-b-2 ${top ? 'at-top' : 'bg-paper/90 backdrop-blur border-ink'}`}>
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-8 h-16 flex items-center gap-4">
+        <a href="#top" className="flex items-center gap-2 no-underline shrink-0">
+          <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+            <rect x="2" y="2" width="22" height="22" rx="6" fill="var(--signal)" stroke="var(--ink)" strokeWidth="2" />
+            <path d="M6 18 11 9l3 5 2-3 4 7" fill="none" stroke="var(--ink)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+          </svg>
+          <span className={`font-display font-extrabold text-[20px] wide ${top ? 'halo-text' : ''}`}>{SITE.name}</span>
         </a>
-        <nav aria-label="Sections" className="scroll flex-1 flex gap-1 justify-end">
-          {NAV.map(n => (
-            <a key={n.href} href={n.href}
-              className="shrink-0 px-3 py-2 rounded-full text-[15px] no-underline text-night-ink/80 hover:text-white hover:bg-white/10">
-              {n.label}
-            </a>
+        <nav aria-label="Sections" className="scroll flex-1 flex gap-1 justify-start md:justify-end">
+          {NAV.map(([href, label]) => (
+            <a key={href} href={href}
+              className={`shrink-0 px-3 py-2 rounded-full text-[15px] font-semibold no-underline hover:bg-paper/80 ${top ? 'halo-text' : ''}`}>{label}</a>
           ))}
           <a href={SITE.careerUrl} target="_blank" rel="noopener noreferrer"
-            className="shrink-0 px-3 py-2 rounded-full text-[15px] no-underline text-honey hover:bg-white/10 inline-flex items-center gap-1">
+            className={`shrink-0 px-3 py-2 rounded-full text-[15px] font-bold no-underline text-signal-ink hover:bg-paper/80 inline-flex items-center gap-1 ${top ? 'halo-text' : ''}`}>
             Career <GlyphIcon name="arrow" size={14} />
           </a>
         </nav>
@@ -66,50 +57,21 @@ function Header() {
   )
 }
 
-function Hero() {
-  const primary = visible(PLATFORMS.filter(p => p.primary), p => !p.url)
-  return (
-    <section id="top" className="relative bg-night text-night-ink overflow-hidden">
-      <div className="relative z-10 mx-auto max-w-[1180px] px-4 sm:px-6 pt-12 pb-28 sm:pt-16 sm:pb-36 grid gap-10 md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] items-center">
-        <div>
-          <p className="inline-flex items-center gap-2 text-[14px] font-semibold text-night-ink/85">
-            <span className="h-2.5 w-2.5 rounded-full bg-live pulse" aria-hidden="true" />
-            Gamer, streamer, vlogger and hiker from {SITE.location}
-          </p>
-          <h1 className="mt-5 text-[40px] sm:text-[52px] font-bold text-white">{SITE.headline}</h1>
-          <p className="mt-5 max-w-[52ch] text-[17px] text-night-ink/85">{SITE.intro}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            {primary.map(p => <PlatformButton key={p.id} p={p} />)}
-            <a href="#links" className={`${btn} border-2 border-white/25 hover:border-white`}>
-              All links <GlyphIcon name="hub" size={18} />
-            </a>
-          </div>
-        </div>
-        <Hive cells={NAV} />
-      </div>
-      {/* Ridge line: the outdoors half of the brand. */}
-      <svg aria-hidden="true" viewBox="0 0 1440 160" preserveAspectRatio="none"
-        className="absolute inset-x-0 bottom-0 w-full h-[90px] sm:h-[130px]">
-        <path d="M0 160V96l120-38 90 30 150-70 110 52 80-26 160 64 140-82 120 56 90-24 150 60 120-44 110 30v56Z" fill="#0b2e2f" />
-        <path d="M0 160v-30l160-24 140 18 170-40 150 30 130-22 170 34 160-30 150 20 210-22v66Z" fill="var(--bg)" />
-      </svg>
-    </section>
-  )
-}
-
 function About() {
+  const tilts = ['-rotate-2', 'rotate-1', '-rotate-1', 'rotate-2', 'rotate-0', '-rotate-2']
   return (
-    <section aria-label="About" className="px-4 sm:px-6 pt-4 pb-6">
-      <div className="mx-auto max-w-[1180px] grid gap-6 md:grid-cols-[minmax(0,1fr)_auto] items-center">
-        <ul className="flex flex-wrap gap-2" aria-label="What I do">
-          {HOBBIES.map(h => (
-            <li key={h} className="rounded-full border border-line px-4 py-2 text-[15px] font-medium">{h}</li>
+    <section aria-label="What I do" className="px-4 sm:px-8 py-10 border-b-2 border-ink bg-paper">
+      <div className="mx-auto max-w-[1400px] flex flex-wrap items-center gap-x-8 gap-y-5">
+        <p className="hand text-[26px] leading-none">off the clock:</p>
+        <ul className="flex flex-wrap gap-3">
+          {HOBBIES.map((h, i) => (
+            <li key={h} className={`${tilts[i % tilts.length]} rounded-lg border-2 border-ink px-4 py-1.5 text-[16px] font-semibold shadow-[2px_2px_0_var(--ink)]`}
+              style={{ background: Object.values(REGIONS)[i % 6]!.tint }}>{h}</li>
           ))}
         </ul>
         <a href={SITE.careerUrl} target="_blank" rel="noopener noreferrer"
-          className="text-[15px] text-muted hover:text-ink inline-flex items-center gap-1">
-          Looking for my engineering work? It lives at {new URL(SITE.careerUrl).host}
-          <GlyphIcon name="arrow" size={14} />
+          className="ml-auto text-[15px] text-muted hover:text-ink inline-flex items-center gap-1">
+          Engineering work lives at {host(SITE.careerUrl)} <GlyphIcon name="arrow" size={14} />
         </a>
       </div>
     </section>
@@ -119,67 +81,73 @@ function About() {
 function Gaming() {
   const games = visible(GAMING.games, g => !!g.placeholder)
   return (
-    <Section id="gaming" title="Gaming" lead="What I play, how I play it, and the rig it runs on.">
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <div className="grid gap-4 sm:grid-cols-3">
+    <Section id="gaming" region="gaming" kicker="stop one: gaming grounds" title="What I'm playing" lead="The games on rotation and how I play them.">
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] items-center">
+        <ol className="grid">
           {games.map(g => (
-            <article key={g.title} className={`${card} ${g.placeholder ? 'ph' : ''}`}>
-              <GlyphIcon name="game" size={28} className="text-honey-ink" />
-              <h3 className="mt-4 text-[20px] font-semibold">{g.title}</h3>
-              <p className="mt-1 text-muted">{g.vibe}</p>
-              {g.stat && <p className="mt-3 font-display text-[22px] font-bold">{g.stat}</p>}
-              {g.placeholder && <div className="mt-4"><PlaceholderTag /></div>}
-            </article>
+            <li key={g.title} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 items-baseline border-b-2 border-dashed border-ink/30 py-5 first:pt-0">
+              <h3 className="text-[26px] sm:text-[30px] font-extrabold">{g.title}</h3>
+              {g.stat ? <span className="font-display font-black text-[22px]" style={{ color: REGIONS.gaming.ink }}>{g.stat}</span> : <span />}
+              <p className="text-muted flex flex-wrap items-center gap-3">
+                <span className="rounded-full bg-white border-2 border-ink px-3 py-0.5 text-[14px] font-semibold text-ink">{g.vibe}</span>
+                {g.placeholder && <PlaceholderTag />}
+              </p>
+            </li>
           ))}
-        </div>
-        <aside className="rounded-2xl bg-night text-night-ink p-6">
-          <h3 className="text-[18px] font-semibold text-honey">Setup</h3>
-          <ul className="mt-4 grid gap-3">
-            {GAMING.setup.map(s => (
-              <li key={s} className="flex items-center gap-3 border-b border-white/10 pb-3 last:border-0">
-                <span className="h-2 w-2 rotate-45 bg-honey shrink-0" aria-hidden="true" />{s}
-              </li>
-            ))}
-          </ul>
-        </aside>
+        </ol>
+        <figure className="m-0">
+          <Controller />
+        </figure>
       </div>
     </Section>
   )
 }
 
+const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const
+
 function Streams() {
   const live = PLATFORMS.find(p => p.id === STREAM.primaryPlatformId)
+  const slotsFor = (d: string) => STREAM.schedule.filter(s => s.day.slice(0, 3).toLowerCase() === d.toLowerCase())
+  const empty = STREAM.schedule.length === 0
   return (
-    <Section id="streams" band="night" title="Streams" lead="Catch me live. Same squad, same chaos, set times.">
-      <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
-        <div className="rounded-2xl border border-white/15 p-6 flex flex-col gap-5">
-          <p className="inline-flex items-center gap-2 font-semibold">
-            <span className="h-3 w-3 rounded-full bg-live pulse" aria-hidden="true" />
-            Live on {live?.label ?? 'your stream platform'}
+    <Section id="streams" region="streams" kicker="stop two: the live stage" title="Catch me live" lead="Same squad, same chaos, set times. Follow to get the go-live ping.">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.6fr)] items-start">
+        <div className="sticker p-6">
+          <p className="inline-flex items-center gap-2 font-display font-extrabold text-[22px] wide">
+            <span className="h-3.5 w-3.5 rounded-full pulse border-2 border-ink" style={{ background: REGIONS.streams.color }} aria-hidden="true" /> On air
           </p>
-          {live?.url ? (
-            <a href={live.url} target="_blank" rel="noopener noreferrer me"
-              className={`${btn} self-start bg-live text-white hover:brightness-110`}>
-              <GlyphIcon name="play" size={18} /> Watch live
-            </a>
-          ) : SHOW_PLACEHOLDERS ? (
-            <p className="text-night-ink/75">Add your {live?.label ?? 'stream'} link in <code>src/data/site.ts</code> and this turns into a Watch live button.</p>
-          ) : null}
+          <p className="mt-2 text-ink/75">Streaming on {live?.label ?? 'your stream platform'}.</p>
+          <div className="mt-5">
+            {live?.url ? (
+              <a href={live.url} target="_blank" rel="noopener noreferrer me" className="btn btn-signal">
+                <GlyphIcon name="play" size={18} /> Watch live
+              </a>
+            ) : SHOW_PLACEHOLDERS ? (
+              <p className="text-[15px]">Add your {live?.label ?? 'stream'} link in <code>src/data/site.ts</code> and this becomes a Watch live button.</p>
+            ) : null}
+          </div>
         </div>
-        <div className="rounded-2xl border border-white/15 p-6">
-          <h3 className="text-[18px] font-semibold text-honey">Schedule</h3>
-          {STREAM.schedule.length > 0 ? (
-            <ul className="mt-4 grid gap-2">
-              {STREAM.schedule.map(s => (
-                <li key={s.day + s.time} className="grid grid-cols-[6.5rem_6rem_minmax(0,1fr)] gap-3 border-b border-white/10 pb-2">
-                  <span className="font-semibold">{s.day}</span><span>{s.time}</span><span className="text-night-ink/80">{s.what}</span>
+        <div>
+          <ol className="grid grid-cols-4 sm:grid-cols-7 gap-2 sm:gap-3" aria-label="Weekly stream schedule">
+            {DAYS.map(d => {
+              const slots = slotsFor(d)
+              return (
+                <li key={d} className={`rounded-xl border-2 border-ink p-1.5 sm:p-3 min-h-[96px] sm:min-h-[150px] ${slots.length ? 'bg-white shadow-[3px_3px_0_var(--ink)]' : 'border-dashed bg-white/40'}`}>
+                  <p className="font-display font-extrabold text-[13px] sm:text-[16px]">{d}</p>
+                  {slots.map(s => (
+                    <div key={s.time} className="mt-2">
+                      <p className="text-[12px] sm:text-[14px] font-semibold" style={{ color: REGIONS.streams.ink }}>{s.time}</p>
+                      <p className="text-[12px] sm:text-[14px] leading-snug">{s.what}</p>
+                    </div>
+                  ))}
                 </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-4 text-night-ink/75">
-              {SHOW_PLACEHOLDERS ? 'Add two or three slots you will really keep, like "Fri 9:30 PM IST, ranked". ' : ''}
-              Follow on the platforms below to get go-live alerts.
+              )
+            })}
+          </ol>
+          {empty && SHOW_PLACEHOLDERS && (
+            <p className="mt-4 flex flex-wrap items-center gap-3 text-[15px]">
+              <PlaceholderTag>Add 2 slots</PlaceholderTag>
+              <span>Add two times you'll really keep to <code>STREAM.schedule</code> in <code>src/data/site.ts</code>.</span>
             </p>
           )}
         </div>
@@ -192,8 +160,8 @@ function VideoCard({ v }: { v: Video }) {
   const [playing, setPlaying] = useState(false)
   const date = fmtDate(v.date)
   return (
-    <article className={`${card} p-0! overflow-hidden ${v.youtubeId ? '' : 'ph'}`}>
-      <div className="relative aspect-video bg-night">
+    <article className="rounded-xl bg-paper overflow-hidden">
+      <div className="relative aspect-video" style={{ background: TAG_BG[v.tag] }}>
         {v.youtubeId && playing ? (
           <iframe className="absolute inset-0 h-full w-full" title={v.title} loading="lazy"
             src={`https://www.youtube-nocookie.com/embed/${v.youtubeId}?autoplay=1`}
@@ -201,22 +169,21 @@ function VideoCard({ v }: { v: Video }) {
         ) : v.youtubeId ? (
           <button type="button" onClick={() => setPlaying(true)} aria-label={`Play ${v.title}`}
             className="group absolute inset-0 grid place-items-center">
-            <img src={`https://i.ytimg.com/vi/${v.youtubeId}/hqdefault.jpg`} alt="" loading="lazy"
-              className="absolute inset-0 h-full w-full object-cover" />
-            <span className="relative grid h-14 w-14 place-items-center rounded-full bg-live text-white group-hover:scale-110 transition-transform">
+            <img src={`https://i.ytimg.com/vi/${v.youtubeId}/hqdefault.jpg`} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+            <span className="relative grid h-14 w-14 place-items-center rounded-full bg-signal border-2 border-ink group-hover:scale-110 transition-transform">
               <GlyphIcon name="play" size={24} />
             </span>
           </button>
         ) : (
-          <div className="absolute inset-0 grid place-items-center text-honey/80">
-            <GlyphIcon name={v.tag === 'hike' ? 'peak' : v.tag === 'gaming' ? 'game' : 'camera'} size={44} />
+          <div className="absolute inset-0 grid place-items-center text-ink/60">
+            <GlyphIcon name={v.tag === 'hike' ? 'peak' : v.tag === 'gaming' ? 'game' : 'camera'} size={46} />
           </div>
         )}
       </div>
-      <div className="p-5">
-        <p className="text-[13px] font-semibold text-honey-ink capitalize">{v.tag}{date ? ` · ${date}` : ''}</p>
-        <h3 className="mt-1 text-[18px] font-semibold">{v.title}</h3>
-        {!v.youtubeId && <div className="mt-3"><PlaceholderTag>Add a YouTube video id</PlaceholderTag></div>}
+      <div className="p-4">
+        <p className="hand text-[22px] leading-none" style={{ color: REGIONS.vlogs.ink }}>{v.tag}{date ? ` · ${date}` : ''}</p>
+        <h3 className="mt-1 text-[19px] font-bold">{v.title}</h3>
+        {!v.youtubeId && <div className="mt-3"><PlaceholderTag>Add a YouTube id</PlaceholderTag></div>}
       </div>
     </article>
   )
@@ -224,11 +191,28 @@ function VideoCard({ v }: { v: Video }) {
 
 function Vlogs() {
   const vids = visible(VIDEOS, v => !v.youtubeId)
+  const reel = useRef<HTMLDivElement>(null)
   if (vids.length === 0) return null
+  const move = (dir: 1 | -1) => {
+    const el = reel.current
+    if (!el) return
+    const card = el.firstElementChild as HTMLElement | null
+    el.scrollBy({ left: dir * ((card?.offsetWidth ?? 320) + 18), behavior: 'smooth' })
+  }
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); move(1) }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); move(-1) }
+  }
   return (
-    <Section id="vlogs" title="Vlogs and videos" lead="Trips, gameplay and the days in between. Click to play; nothing loads from YouTube until you do.">
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {vids.map(v => <VideoCard key={v.title} v={v} />)}
+    <Section id="vlogs" region="vlogs" tinted={false} kicker="stop three: vlog coast" title="Films and clips" lead="Trips, gameplay and the days in between. Nothing loads from YouTube until you press play.">
+      <div className="film">
+        <div ref={reel} className="reel" tabIndex={0} onKeyDown={onKey} aria-label="Videos, use arrow keys to scroll">
+          {vids.map(v => <VideoCard key={v.title} v={v} />)}
+        </div>
+      </div>
+      <div className="mt-5 flex gap-3">
+        <button type="button" className="btn" onClick={() => move(-1)} aria-label="Previous videos">←</button>
+        <button type="button" className="btn" onClick={() => move(1)} aria-label="Next videos">→</button>
       </div>
     </Section>
   )
@@ -238,22 +222,22 @@ function Trails() {
   const trails = visible(TRAILS, t => !!t.placeholder)
   if (trails.length === 0) return null
   return (
-    <Section id="trails" title="Trails" lead="Treks logged, summits reached, and what is next on the list.">
-      <ol className="grid gap-3">
-        {trails.map((t, i) => (
-          <li key={t.name} className={`${card} ${t.placeholder ? 'ph' : ''} grid gap-4 sm:grid-cols-[3rem_minmax(0,1fr)_auto] items-center`}>
-            <span className="grid h-12 w-12 place-items-center rounded-xl bg-honey-soft text-honey-ink font-display font-bold">{i + 1}</span>
-            <div>
-              <h3 className="text-[19px] font-semibold">{t.name}</h3>
-              <p className="text-muted">{t.region}{t.detail ? ` · ${t.detail}` : ''}</p>
-            </div>
-            <div className="flex items-center gap-3 text-muted">
-              {fmtDate(t.date)}
-              {t.placeholder && <PlaceholderTag />}
-            </div>
-          </li>
-        ))}
-      </ol>
+    <Section id="trails" region="trails" kicker="stop four: the trailhead" title="Trails and summits" lead="Treks logged, summits reached, and the next climb on the list.">
+      <div className="sticker overflow-hidden">
+        <div className="relative">
+          <Profile count={trails.length} />
+          <p className="hand absolute right-4 top-3 text-[20px] text-ink/70">sketch, not to scale</p>
+        </div>
+        <ol className="grid border-t-2 border-ink" style={{ gridTemplateColumns: `repeat(auto-fit, minmax(220px, 1fr))` }}>
+          {trails.map(t => (
+            <li key={t.name} className="p-5 border-b-2 sm:border-b-0 sm:border-r-2 last:border-0 border-ink/15">
+              <h3 className="text-[21px] font-extrabold">{t.name}</h3>
+              <p className="text-muted">{t.region}{t.detail ? ` · ${t.detail}` : ''}{t.date ? ` · ${fmtDate(t.date)}` : ''}</p>
+              {t.placeholder && <div className="mt-3"><PlaceholderTag /></div>}
+            </li>
+          ))}
+        </ol>
+      </div>
     </Section>
   )
 }
@@ -262,16 +246,16 @@ function Wins() {
   const items = visible(MILESTONES, m => !!m.placeholder)
   const kindLabel = { tech: 'Tech', creator: 'Creator', sport: 'Sport', outdoors: 'Outdoors' } as const
   return (
-    <Section id="wins" title="Wins" lead="Things I have actually done. The list grows as the channel does.">
-      <ul className="grid gap-3 md:grid-cols-2">
+    <Section id="wins" region="wins" kicker="stop five: trophy ridge" title="Wins so far" lead="Real ones only. The shelf fills up as the channel grows.">
+      <ul className="grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
         {items.map(m => (
-          <li key={m.title} className={`${card} ${m.placeholder ? 'ph' : ''} flex gap-4`}>
-            <GlyphIcon name="trophy" size={28} className={m.placeholder ? 'text-muted' : 'text-honey-ink'} />
+          <li key={m.title} className="flex items-center gap-4">
+            <Badge kind={m.kind} placeholder={m.placeholder} />
             <div>
-              <p className="text-[13px] font-semibold text-muted">{kindLabel[m.kind]}{m.year ? ` · ${m.year}` : ''}</p>
-              <h3 className="mt-1 text-[18px] font-semibold">{m.title}</h3>
-              <p className="text-muted">{m.detail}</p>
-              {m.placeholder && <div className="mt-3"><PlaceholderTag /></div>}
+              <p className="hand text-[21px] leading-none" style={{ color: REGIONS.wins.ink }}>{kindLabel[m.kind]}{m.year ? ` · ${m.year}` : ''}</p>
+              <h3 className="mt-1 text-[18px] font-bold leading-snug">{m.title}</h3>
+              <p className="text-[15px] text-ink/75">{m.detail}</p>
+              {m.placeholder && <div className="mt-2"><PlaceholderTag /></div>}
             </div>
           </li>
         ))}
@@ -279,6 +263,8 @@ function Wins() {
     </Section>
   )
 }
+
+const KIND_REGION: Record<Platform['kind'], RegionKey> = { video: 'vlogs', stream: 'streams', social: 'links', community: 'gaming', gaming: 'gaming', outdoors: 'trails', career: 'wins' }
 
 function Links() {
   const list = visible(PLATFORMS, p => !p.url)
@@ -288,28 +274,27 @@ function Links() {
     catch { /* clipboard refused: the link itself still works */ }
   }
   return (
-    <Section id="links" band="honey" title="Every link, one place" lead="Pick your platform. Each one gets different stuff.">
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <Section id="links" region="links" tinted={false} kicker="last stop: link junction" title="Every link, one signpost" lead="Pick a direction. Each platform gets something different.">
+      <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {list.map(p => (
-          <li key={p.id} className={`${card} ${p.url ? '' : 'ph'} flex items-center gap-4`}>
-            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-night text-honey">
-              <BrandIcon name={p.icon} size={22} />
-            </span>
-            <div className="flex-1">
+          <li key={p.id} className={`plaque-wrap ${p.url ? '' : 'is-ph'}`}>
+            <div className={`plaque ${p.url ? '' : 'plaque-ph'} flex items-center gap-3`} style={p.url ? { background: REGIONS[KIND_REGION[p.kind]].tint } : undefined}>
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border-2 border-ink text-white" style={{ background: REGIONS[KIND_REGION[p.kind]].color }}>
+                <BrandIcon name={p.icon} size={21} />
+              </span>
+              <div className="flex-1">
+                {p.url ? (
+                  <a href={p.url} target="_blank" rel="noopener noreferrer me" className="font-display font-extrabold text-[18px] no-underline hover:underline">{p.label}</a>
+                ) : <span className="font-display font-extrabold text-[18px]">{p.label}</span>}
+                <p className="text-[14px] text-muted leading-snug">{p.handle ? (p.kind === 'career' && p.icon === 'globe' ? p.handle : `@${p.handle.replace(/^@/, '')}`) : p.blurb}</p>
+              </div>
               {p.url ? (
-                <a href={p.url} target="_blank" rel="noopener noreferrer me" className="font-semibold text-[17px] no-underline hover:underline">
-                  {p.label}
-                </a>
-              ) : <span className="font-semibold text-[17px]">{p.label}</span>}
-              <p className="text-[14px] text-muted">{p.handle ? `@${p.handle.replace(/^@/, '')} · ` : ''}{p.blurb}</p>
+                <button type="button" onClick={() => copy(p.id, p.url!)} aria-label={`Copy ${p.label} link`}
+                  className="min-h-11 shrink-0 rounded-full border-2 border-ink bg-paper px-3 text-[13px] font-semibold hover:bg-white">
+                  {copied === p.id ? 'Copied' : 'Copy'}
+                </button>
+              ) : <PlaceholderTag>Add</PlaceholderTag>}
             </div>
-            {p.url ? (
-              <button type="button" onClick={() => copy(p.id, p.url!)}
-                className="min-h-11 shrink-0 rounded-full border border-line px-3 text-[14px] font-medium hover:border-ink"
-                aria-label={`Copy ${p.label} link`}>
-                {copied === p.id ? 'Copied' : 'Copy'}
-              </button>
-            ) : <PlaceholderTag>Add handle</PlaceholderTag>}
           </li>
         ))}
       </ul>
@@ -321,20 +306,39 @@ function Contact() {
   const email = SITE.contactEmail
   if (!email && !SHOW_PLACEHOLDERS) return null
   return (
-    <Section id="contact" title="Collabs and hellos" lead={SITE.openToCollabs ? 'Open to collabs, brand work and squad invites. One email is enough.' : 'Say hi any time.'}>
-      {email ? (
-        <div className="flex flex-wrap items-center gap-4">
-          <a href={`mailto:${email}`} className={`${btn} bg-live text-white hover:brightness-110`}>
-            <GlyphIcon name="mail" size={18} /> Email me
-          </a>
-          <span className="font-medium select-all">{email}</span>
+    <Section id="contact" region="links" kicker="write to me" title="Collabs and hellos"
+      lead={SITE.openToCollabs ? 'Open to collabs, brand work and squad invites. One email is enough.' : 'Say hi any time.'}>
+      <div className={`sticker ${email ? '' : 'ph'} grid md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] overflow-hidden max-w-[900px]`}>
+        <div className="p-6 sm:p-8">
+          <p className="hand text-[30px] leading-tight">Hi {SITE.name},<br />I've got an idea for us...</p>
+          <p className="mt-4 text-muted text-[15px]">Tell me who you are, what you have in mind, and when.</p>
         </div>
-      ) : (
-        <div className={`${card} ph max-w-xl`}>
-          <p>Set <code>contactEmail</code> in <code>src/data/site.ts</code>. A separate creator inbox keeps brand mail out of your job-hunt mail.</p>
-          <div className="mt-3"><PlaceholderTag /></div>
+        <div className="relative p-6 sm:p-8 border-t-2 md:border-t-0 md:border-l-2 border-dashed border-ink/40">
+          <svg className="absolute right-5 top-5" width="132" height="84" viewBox="0 0 132 84" aria-hidden="true">
+            <g fill="none" stroke="var(--signal-ink)" strokeWidth="2" opacity=".75">
+              <circle cx="38" cy="42" r="30" /><circle cx="38" cy="42" r="22" />
+              <path d="M4 30c10-6 20 6 30 0s20 6 30 0M4 42c10-6 20 6 30 0s20 6 30 0M4 54c10-6 20 6 30 0s20 6 30 0" />
+            </g>
+            <rect x="72" y="6" width="56" height="70" rx="3" fill="var(--sun)" stroke="var(--ink)" strokeWidth="2" strokeDasharray="3 3" />
+            <path d="M80 62 94 38l7 10 5-6 15 20z" fill="var(--sage)" stroke="var(--ink)" strokeWidth="2" strokeLinejoin="round" />
+            <circle cx="114" cy="24" r="6" fill="var(--signal)" stroke="var(--ink)" strokeWidth="2" />
+          </svg>
+          <div className="mt-20 md:mt-24 grid gap-3">
+            {email ? (
+              <>
+                <a href={`mailto:${email}`} className="btn btn-signal self-start"><GlyphIcon name="mail" size={18} /> Email me</a>
+                <p className="border-b-2 border-ink/20 pb-1 font-semibold select-all">{email}</p>
+              </>
+            ) : (
+              <>
+                <p className="border-b-2 border-ink/20 pb-1 text-muted">Set <code>contactEmail</code> in <code>src/data/site.ts</code></p>
+                <div><PlaceholderTag /></div>
+              </>
+            )}
+            <p className="border-b-2 border-ink/20 pb-1 text-muted">{SITE.location}</p>
+          </div>
         </div>
-      )}
+      </div>
     </Section>
   )
 }
@@ -342,10 +346,11 @@ function Contact() {
 export default function App() {
   return (
     <>
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-honey focus:text-night focus:px-4 focus:py-2 focus:rounded-full">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-signal focus:text-ink focus:px-4 focus:py-2 focus:rounded-full">
         Skip to content
       </a>
       <Header />
+      <ProgressRail />
       <Hero />
       <main id="main">
         <About />
@@ -354,15 +359,28 @@ export default function App() {
         <Vlogs />
         <Trails />
         <Wins />
+        <Blog />
         <Links />
         <Contact />
       </main>
-      <footer className="bg-night text-night-ink/75 px-4 sm:px-6 py-10">
-        <div className="mx-auto max-w-[1180px] flex flex-wrap justify-between gap-4 text-[14px]">
-          <p>© {new Date().getFullYear()} {SITE.fullName}</p>
+      <footer className="relative text-paper" style={{ background: '#2b2350' }}>
+        <svg aria-hidden="true" viewBox="0 0 1440 200" preserveAspectRatio="none" className="block w-full h-[120px] sm:h-[170px]">
+          <defs>
+            <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#ffe3cf" /><stop offset=".55" stopColor="#ffc2a8" /><stop offset="1" stopColor="#f59f8f" />
+            </linearGradient>
+          </defs>
+          <rect width="1440" height="200" fill="url(#dusk)" />
+          <circle cx="1120" cy="62" r="38" fill="#fff4c2" />
+          <path d="M0 200V96l120-40 110 34 170-62 130 52 120-26 170 48 160-66 140 46 110-22 210 58v80Z" fill="#e08a6f" />
+          <path d="M0 200v-60l140-30 160 32 150-44 170 40 140-26 180 36 150-34 170 26 180-28v88Z" fill="#8a5a9e" />
+          <path d="M0 200v-30l160-22 190 20 170-26 200 24 160-14 190 18 180-20 190 14v36Z" fill="#2b2350" />
+        </svg>
+        <div className="mx-auto max-w-[1400px] px-4 sm:px-8 pb-10 pt-2 flex flex-wrap justify-between gap-4 text-[15px]">
+          <p>© {new Date().getFullYear()} {SITE.fullName}. Mapped by hand.</p>
           <p>
             Engineering portfolio:{' '}
-            <a href={SITE.careerUrl} className="text-honey" target="_blank" rel="noopener noreferrer">{new URL(SITE.careerUrl).host}</a>
+            <a href={SITE.careerUrl} className="font-semibold text-[#ffd84d]" target="_blank" rel="noopener noreferrer">{host(SITE.careerUrl)}</a>
           </p>
         </div>
       </footer>

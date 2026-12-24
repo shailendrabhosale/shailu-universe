@@ -19,7 +19,7 @@ export function seo(): Plugin {
       const tags = [
         `<title>${esc(title)}</title>`,
         `<meta name="description" content="${esc(desc)}" />`,
-        `<meta name="theme-color" content="#0e3b3c" />`,
+        `<meta name="theme-color" content="#fffdf8" />`,
         `<link rel="canonical" href="${esc(SITE.url)}/" />`,
         `<meta property="og:type" content="profile" />`,
         `<meta property="og:title" content="${esc(title)}" />`,

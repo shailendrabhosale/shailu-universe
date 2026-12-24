@@ -2,6 +2,16 @@
 
 Vite + React 19 + TypeScript + Tailwind v4. Static output, deploys to Cloudflare Pages.
 
+Look: light-only "trail map" design. All artwork is generated in code under `src/art/`
+(contour map via d3-contour, the route map, laptop sketch, elevation profile, medals).
+Colours and fonts live at the top of `src/index.css`.
+
+## Blog (Field notes)
+Posts live in `src/data/blog.ts` as blocks: text, headings, code (with Copy), callouts,
+quizzes, reveal-the-answer, step-through walkthroughs, flip cards and interactive widgets
+(`src/blog/widgets.tsx`). Each post opens at `#note-<slug>` with a reading-progress trail.
+Grades use trail signs: easy (green circle), moderate (blue square), hard (black diamond).
+
 ## Edit content
 Everything lives in `src/data/site.ts`. Set a `handle` + `url` pair (both or neither),
 YouTube video ids, stream slots, trails and milestones. `null` = not set yet.

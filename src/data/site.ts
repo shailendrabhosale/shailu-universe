@@ -103,8 +103,6 @@ export const PLATFORMS: Platform[] = [
 ]
 
 export const GAMING = {
-  /** Real setup, edit freely. */
-  setup: ['Lenovo Legion 5 Pro', 'RTX 3060 laptop GPU', '1440p display'],
   games: [
     { title: 'Your main game', vibe: 'Ranked grind', stat: null, placeholder: true },
     { title: 'Second game', vibe: 'Squad nights', stat: null, placeholder: true },
