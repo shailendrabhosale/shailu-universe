@@ -12,7 +12,7 @@ Then: `npm test && npm run build`. Unset items are hidden in production.
 ```bash
 sudo apt update && sudo apt install -y unzip git
 mkdir -p ~/code && cd ~/code
-unzip -o /mnt/c/Users/shail/Downloads/universe-site.zip -d universe
+unzip -o /path/to/universe-site.zip -d universe
 cd ~/code/universe
 node -v                      # needs 20.19+ or 22.12+; else: nvm install 22
 npm ci && npm test && npm run build
