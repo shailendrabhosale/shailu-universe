@@ -1,20 +1,17 @@
-# Updating an existing ~/code/universe without losing your edits (WSL)
+# Updating ~/code/universe (WSL)
 
-Your `src/data/site.ts` (handles, videos, etc.) is kept. Everything else is replaced.
-The site no longer shows any gaming setup, and step 4 removes the old setup line from your copy.
+The GitHub repo `shailendrabhosale/shailu-universe` (branch `main`) is the source of truth; every push to `main` redeploys on Cloudflare Pages.
+Pull before you edit, so your copy has the latest changes (for example the Kernel logo and colour modes).
 
 ```bash
 cd ~/code/universe
-cp src/data/site.ts ~/site.ts.backup            # 1. safety copy of your content
-rm -rf /tmp/universe-new && mkdir -p /tmp/universe-new
-unzip -q "/mnt/c/Users/shail/Downloads/universe-site.zip" -d /tmp/universe-new   # 2.
-rsync -a --exclude node_modules --exclude .git --exclude dist \
-      --exclude src/data/site.ts /tmp/universe-new/ ~/code/universe/            # 3.
-sed -i '/Real setup, edit freely/d; /^  setup: \[/d' src/data/site.ts          # 4. drop setup lines
-grep -n "setup" src/data/site.ts || echo "site.ts is clean"
-rm -f src/components/Hive.tsx
-npm ci && npm test && npm run dev                                              # 5. check localhost:5173
-git add -A && git commit -m "Cinematic landing, blog, no setup details" && git push   # Cloudflare redeploys
+git pull --rebase --autostash        # brings in main; your uncommitted edits (e.g. src/data/site.ts) are stashed and re-applied
+npm ci && npm test && npm run dev    # check http://localhost:5173
+# after editing:
+git add -A && git commit -m "Describe the change" && git push   # Cloudflare redeploys
 ```
-If `rsync` is missing: `sudo apt install -y rsync`.
-New file: `src/data/blog.ts` holds your blog posts (two marked sample posts to replace).
+
+If the pull stops on a conflict (usually in `src/data/site.ts`): fix the marked lines, then `git add src/data/site.ts && git rebase --continue`.
+If `git stash pop` reports a conflict after the rebase, resolve it the same way and run `git stash drop`.
+Your content lives in `src/data/site.ts` (links, videos, stream times) and `src/data/blog.ts` (posts; two are marked samples).
+Colours live in `src/modes.css`, one block per mode; `npm test` fails if a mode misses a colour or text drops below 4.5:1.

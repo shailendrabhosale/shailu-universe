@@ -194,3 +194,5 @@ html[data-mode='terminal'] .pin .ping { display: block; transform-box: fill-box;
 .swatches i { width: 12px; height: 12px; border-radius: 3px; background: var(--hot); outline: 1px solid var(--ink); outline-offset: -1px; }
 .swatches i:nth-child(2) { background: var(--b6); }
 .swatches i:nth-child(3) { background: var(--gaming); }
+/* The samples are background colours; keep them in high-contrast (forced colors) settings. */
+.chip4 i, .swatches i { forced-color-adjust: none; }
