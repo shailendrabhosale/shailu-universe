@@ -38,3 +38,13 @@ npm run preview
   a new embed host (e.g. Twitch player), add it to `frame-src` there.
 - `public/og.png` is the 1200x630 share image. Swap it for your own.
 - Avatar: drop a 512x512 `public/avatar.webp` and set `SITE.avatar = './avatar.webp'`.
+
+## Colour modes
+
+Light (default), dark, neon and terminal, picked from the switch in the header and saved in `localStorage` under `mode`.
+
+- `public/first-paint.js` runs before the CSS and sets `data-mode` on `<html>`, so a saved mode never flashes. It is a file, not inline, because the CSP allows scripts from `'self'` only.
+- `src/modes.css` is the only place colours live: one block of custom properties per mode (map bands `--b0`..`--b13`, region colours, card and shadow colours). Components reference `var(--…)`, so a mode change is one attribute write and a style recalc, no React re-render of the map.
+- Terminal draws a radar over the contours (`Radar` in `src/components/Hero.tsx`): static SVG rings and bearings plus one CSS `conic-gradient` beam rotated with a transform, so it composites on the GPU. Under `prefers-reduced-motion` the beam and the blips stand still.
+- `src/theme/modes.test.ts` fails if a mode misses a token or text drops below 4.5:1.
+- The Kernel logo (`src/logo/`) is shared with shailu.is-a.dev.

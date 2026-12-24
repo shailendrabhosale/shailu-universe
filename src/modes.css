@@ -1,0 +1,196 @@
+/*
+ * Colour modes: the only place a palette lives. The switch writes data-mode on <html>;
+ * any element with data-mode gets that palette too, which is how the switch draws its samples.
+ * Light is the default and the original look. tests in src/theme/modes.test.ts check contrast and
+ * that every mode defines every token.
+ *
+ *   --b0 .. --b13   map height bands: sea, shore, lowland ... snow
+ *   --<region>      region colour, -ink its text shade, -tint its section ground
+ *   --shadow-c      the hard offset shadow of stickers and buttons
+ *   --hot           the Kernel logo's square
+ */
+:root,
+[data-mode='light'] {
+  color-scheme: light;
+  --paper: #fffdf8; --ink: #16241b; --muted: #536257; --card: #ffffff; --card-2: #f1ece0;
+  --contour: #dfe8da; --contour-strong: #c3d4bd; --sun: #ffd84d; --sage: #e5efdf; --blue: #2e5bff; --forest: #1f4d36;
+  --signal: #ff5a1f; --signal-ink: #b33a0c; --on-signal: #16241b; --hot: #ff5a1f;
+  --shadow-c: #16241b; --shadow-soft: rgba(22, 36, 27, .14); --ph-bg: #fff1ea; --film: #0b4f5c;
+  --halo-95: rgba(255, 253, 248, .95); --halo-80: rgba(255, 253, 248, .8);
+  --on-region: #ffffff; --topo-line: rgba(22, 36, 27, .22); --snow: #ffffff; --token: #ffffff; --sky: #eaf8fb;
+  --good: #97d19b; --bad: #ffc0c8; --code-bg: #1d2b23; --code-ink: #e9f5ec;
+  --hl-1: #ffffff; --hl-2: #ffe08a; --hl-3: #d9f2ff; --hl-stroke: #16241b; --hl-shadow-rgb: 22, 36, 27;
+  --cloud-rgb: 255, 255, 255; --cloud-k: 1; --cloud-shadow-a: .16;
+  --foot-bg: #2b2350; --foot-ink: #fffdf8; --foot-link: #ffd84d; --dusk-1: #ffe3cf; --dusk-2: #ffc2a8; --dusk-3: #f59f8f;
+  --sun-disc: #fff4c2; --ridge-1: #e08a6f; --ridge-2: #8a5a9e;
+  --b0: #9fd8e6; --b1: #c4ebef; --b2: #f4ecc9; --b3: #d3ecc4; --b4: #b5e0aa; --b5: #97d19b; --b6: #c9e29a;
+  --b7: #f1d98b; --b8: #f5c07e; --b9: #eda274; --b10: #e08a6f; --b11: #cdb3dd; --b12: #e3d6f0; --b13: #f4eef9;
+  --gaming: #5b4bdb; --gaming-ink: #3f2fb8; --gaming-tint: #e9e5ff;
+  --streams: #ef3e5c; --streams-ink: #b8173a; --streams-tint: #ffe1e5;
+  --vlogs: #0f9bb3; --vlogs-ink: #086b7c; --vlogs-tint: #d5f2f6;
+  --trails: #2c9a5a; --trails-ink: #1b6e3e; --trails-tint: #dbf1dd;
+  --wins: #f0a400; --wins-ink: #855700; --wins-tint: #fff0c2;
+  --blog: #c2459e; --blog-ink: #8c2370; --blog-tint: #fbe4f3;
+  --links: #ff6a1a; --links-ink: #ad3f05; --links-tint: #ffe3cf;
+}
+
+/* Dark: a survey map read by moonlight. Night sea, deep moss lowlands, pale moonlit summits. */
+[data-mode='dark'] {
+  color-scheme: dark;
+  --paper: #0e1315; --ink: #e9efe7; --muted: #a2b2a8; --card: #161d20; --card-2: #1f282b;
+  --contour: #1f2a27; --contour-strong: #2c3a35; --sun: #e8c25a; --sage: #16211c; --blue: #8fb0ff; --forest: #0b1712;
+  --signal: #ff7a3d; --signal-ink: #ff9a66; --on-signal: #0e1315; --hot: #ff7a3d;
+  --shadow-c: #000000; --shadow-soft: rgba(0, 0, 0, .4); --ph-bg: #2a1a12; --film: #082a31;
+  --halo-95: rgba(14, 19, 21, .92); --halo-80: rgba(14, 19, 21, .7);
+  --on-region: #0e1315; --topo-line: rgba(214, 236, 226, .17); --snow: #e4ebf2; --token: #0e1315; --sky: #13222b;
+  --good: #2f6b45; --bad: #6b2a35; --code-bg: #070a0b; --code-ink: #d8e8dc;
+  --hl-1: #f3f0e6; --hl-2: #ffd479; --hl-3: #aee3ff; --hl-stroke: #05090a; --hl-shadow-rgb: 0, 0, 0;
+  --cloud-rgb: 205, 220, 232; --cloud-k: .5; --cloud-shadow-a: .38;
+  --foot-bg: #070b0d; --foot-ink: #e9efe7; --foot-link: #ffd479; --dusk-1: #0b1624; --dusk-2: #132840; --dusk-3: #1d3a55;
+  --sun-disc: #e4ebf2; --ridge-1: #1c2b33; --ridge-2: #121c22;
+  --b0: #0b2230; --b1: #0f2c3a; --b2: #1b2a24; --b3: #18302a; --b4: #1b382f; --b5: #1f4133; --b6: #264a37;
+  --b7: #31533b; --b8: #3e5a40; --b9: #4e6247; --b10: #5f6a52; --b11: #5f6860; --b12: #737d77; --b13: #8f9a96;
+  --gaming: #8f82ff; --gaming-ink: #bdb4ff; --gaming-tint: #191733;
+  --streams: #ff6680; --streams-ink: #ff9cae; --streams-tint: #2a1219;
+  --vlogs: #2ec7de; --vlogs-ink: #8fe0ec; --vlogs-tint: #0d2529;
+  --trails: #48c483; --trails-ink: #97e2b8; --trails-tint: #0f2519;
+  --wins: #ffc23d; --wins-ink: #ffd67f; --wins-tint: #2a2210;
+  --blog: #e46cc3; --blog-ink: #f3a9df; --blog-tint: #281426;
+  --links: #ff7d3a; --links-ink: #ffab7d; --links-tint: #2b1a10;
+}
+
+/* Neon: the same world after dark, synthwave. Violet sea rising through magenta to hot coral peaks. */
+[data-mode='neon'] {
+  color-scheme: dark;
+  --paper: #0b0716; --ink: #f7f1ff; --muted: #bcaee0; --card: #140d27; --card-2: #1e1538;
+  --contour: #2a1d4d; --contour-strong: #3b2a6b; --sun: #ffe14d; --sage: #0f1f22; --blue: #00e5ff; --forest: #070414;
+  --signal: #ff4fa3; --signal-ink: #ff8fc6; --on-signal: #12030c; --hot: #ff5fa2;
+  --shadow-c: #ff4fa3; --shadow-soft: rgba(255, 79, 163, .25); --ph-bg: #2a0d24; --film: #12063a;
+  --halo-95: rgba(11, 7, 22, .9); --halo-80: rgba(11, 7, 22, .7);
+  --on-region: #0b0716; --topo-line: rgba(0, 229, 255, .4); --snow: #ffe9f6; --token: #0b0716; --sky: #160a33;
+  --good: #1f6b47; --bad: #6e1f4a; --code-bg: #05030c; --code-ink: #f0e6ff;
+  --hl-1: #ff5fa2; --hl-2: #ffe14d; --hl-3: #2cf0ff; --hl-stroke: #0b0716; --hl-shadow-rgb: 6, 0, 16;
+  --cloud-rgb: 255, 130, 225; --cloud-k: .42; --cloud-shadow-a: .35;
+  --foot-bg: #0b0716; --foot-ink: #f7f1ff; --foot-link: #2cf0ff; --dusk-1: #1a0640; --dusk-2: #6a1680; --dusk-3: #ff4f8b;
+  --sun-disc: #ffd34d; --ridge-1: #7a1d8f; --ridge-2: #2d0f5e;
+  --b0: #120833; --b1: #1a0b45; --b2: #231050; --b3: #2e1259; --b4: #3c1563; --b5: #4d176c; --b6: #611a74;
+  --b7: #771c7a; --b8: #8f1f7c; --b9: #a8237b; --b10: #b02a78; --b11: #c4306f; --b12: #d63b69; --b13: #e64d66;
+  --gaming: #9d6bff; --gaming-ink: #c7a8ff; --gaming-tint: #1b1238;
+  --streams: #ff4fa3; --streams-ink: #ff9ccb; --streams-tint: #2b0c22;
+  --vlogs: #00e5ff; --vlogs-ink: #80f2ff; --vlogs-tint: #061f2b;
+  --trails: #3dff8f; --trails-ink: #9cffc4; --trails-tint: #082417;
+  --wins: #ffe14d; --wins-ink: #fff09a; --wins-tint: #262011;
+  --blog: #ff63f2; --blog-ink: #ffaaf8; --blog-tint: #2a0c2c;
+  --links: #ff8a3d; --links-ink: #ffb67f; --links-tint: #2a170c;
+}
+
+/* Terminal: the map on a radar scope. Black glass, phosphor contours, a sweeping beam. */
+[data-mode='terminal'] {
+  color-scheme: dark;
+  --paper: #050805; --ink: #dff7b8; --muted: #93b26b; --card: #0a0f08; --card-2: #10180c;
+  --contour: #12200c; --contour-strong: #1c3012; --sun: #ffd24a; --sage: #0a1407; --blue: #2ce5c0; --forest: #030603;
+  --signal: #c6ff3d; --signal-ink: #c6ff3d; --on-signal: #050805; --hot: #c6ff3d;
+  --shadow-c: #2a4214; --shadow-soft: rgba(198, 255, 61, .12); --ph-bg: #172409; --film: #071006;
+  --halo-95: rgba(5, 8, 5, .92); --halo-80: rgba(5, 8, 5, .72);
+  --on-region: #050805; --topo-line: rgba(198, 255, 61, .5); --snow: #c6ff3d; --token: #050805; --sky: #071006;
+  --good: #2f5a12; --bad: #5a2a12; --code-bg: #020402; --code-ink: #c6ff3d;
+  --hl-1: #c6ff3d; --hl-2: #2ce5c0; --hl-3: #dff7b8; --hl-stroke: #020402; --hl-shadow-rgb: 0, 0, 0;
+  --cloud-rgb: 120, 255, 110; --cloud-k: .3; --cloud-shadow-a: .3;
+  --foot-bg: #030603; --foot-ink: #dff7b8; --foot-link: #c6ff3d; --dusk-1: #030603; --dusk-2: #08140a; --dusk-3: #10240c;
+  --sun-disc: #c6ff3d; --ridge-1: #13280c; --ridge-2: #0a1607;
+  --b0: #020604; --b1: #030a05; --b2: #040e06; --b3: #051207; --b4: #061508; --b5: #071809; --b6: #081b0a;
+  --b7: #0a1f0b; --b8: #0b220c; --b9: #0d260d; --b10: #0f2a0e; --b11: #112e0f; --b12: #133210; --b13: #163711;
+  --gaming: #9dff6a; --gaming-ink: #c8ff9e; --gaming-tint: #0d1809;
+  --streams: #ff8a5f; --streams-ink: #ffb294; --streams-tint: #1f100a;
+  --vlogs: #2ce5c0; --vlogs-ink: #8af2dc; --vlogs-tint: #071a15;
+  --trails: #c6ff3d; --trails-ink: #dcff8a; --trails-tint: #111a06;
+  --wins: #ffd24a; --wins-ink: #ffe48a; --wins-tint: #1c1806;
+  --blog: #5ff0ff; --blog-ink: #a6f7ff; --blog-tint: #06181b;
+  --links: #c6ff3d; --links-ink: #dcff8a; --links-tint: #121b07;
+}
+html[data-mode='terminal'] { --display: var(--mono); --body: var(--mono); --hand: var(--mono); }
+
+/* ---------- What each mode does beyond colour ---------- */
+
+/* Every dark mode: blog covers take the tint as colour, not multiply (multiply would go black). */
+html:not([data-mode='light']) .cover-tint { mix-blend-mode: color; opacity: .55; }
+
+/* Dark: moonlight falls from the top left. */
+.hero .moon { display: none; }
+html[data-mode='dark'] .hero .moon { display: block;
+  background: radial-gradient(60% 70% at 18% 8%, rgba(210, 225, 255, .16), transparent 70%),
+              radial-gradient(120% 90% at 50% 120%, rgba(0, 0, 0, .45), transparent 60%); }
+
+/* Neon: everything glows. */
+html[data-mode='neon'] .hero .topo-line { filter: drop-shadow(0 0 2px rgba(0, 229, 255, .9)); }
+html[data-mode='neon'] .route { filter: drop-shadow(0 0 4px var(--signal)); }
+html[data-mode='neon'] .headline .word {
+  text-shadow:
+    0 0 18px rgba(255, 95, 162, .55),
+    calc(var(--px) * -6px + 5px) calc(var(--py) * -6px + 7px) 0 rgba(var(--hl-shadow-rgb), .7),
+    calc(var(--px) * -20px + 14px) calc(var(--py) * -20px + 28px) 18px rgba(var(--hl-shadow-rgb), .6);
+}
+html[data-mode='neon'] h2 { text-shadow: 0 0 24px color-mix(in srgb, var(--r, var(--signal)) 55%, transparent); }
+html[data-mode='neon'] .pin .face { filter: drop-shadow(0 0 7px rgba(255, 95, 162, .65)); }
+html[data-mode='neon'] .btn-signal { box-shadow: 0 0 22px rgba(255, 79, 163, .45), 3px 3px 0 var(--shadow-c); }
+
+/* Terminal: radar scope, scanlines, a prompt and a caret. */
+html[data-mode='terminal'] body::after {
+  content: ''; position: fixed; inset: 0; z-index: 60; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .16) 0 1px, transparent 1px 3px);
+}
+html[data-mode='terminal'] :is(h1, h2, h3) { letter-spacing: -0.03em; font-stretch: 100%; }
+html[data-mode='terminal'] section h2::before { content: '$ '; color: var(--signal); }
+html[data-mode='terminal'] .headline::after { content: '_'; color: var(--signal); -webkit-text-stroke: 0; }
+html[data-mode='terminal'][data-motion='on'] .headline::after { animation: caret 1s steps(1) 4 1.6s; }
+@keyframes caret { 50% { opacity: 0; } }
+html[data-mode='terminal'] .headline .word { font-stretch: 100%; letter-spacing: -0.06em; }
+html[data-mode='terminal'] .hand:not(text):not(g) { font-weight: 500; letter-spacing: -0.02em; zoom: .74; }
+html[data-mode='terminal'] svg .hand { font-family: var(--mono); font-size: 15px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+html[data-mode='terminal'] :is(.btn, .sticker, .flip-face, .mode-btn, .mode-panel, .mode-panel label) { border-radius: 0; }
+html[data-mode='terminal'] .hero .topo-line { filter: drop-shadow(0 0 1.5px rgba(198, 255, 61, .8)); }
+
+/* Radar: drawn only in terminal mode. Under reduced motion the beam stands still. */
+.hero .radar, .pin .ping { display: none; }
+html[data-mode='terminal'] .hero .radar { display: block; }
+html[data-mode='terminal'] .pin .ping { display: block; transform-box: fill-box; transform-origin: center; animation: ping 2.6s ease-out infinite; }
+.radar svg { position: absolute; left: 50%; top: 50%; width: 160vmax; height: 160vmax; transform: translate(-50%, -50%); }
+.radar .sweep { position: absolute; left: 50%; top: 50%; width: 160vmax; height: 160vmax; margin: -80vmax 0 0 -80vmax; border-radius: 50%;
+  background: conic-gradient(from 0deg, rgba(198, 255, 61, 0) 0deg 285deg, rgba(198, 255, 61, .05) 315deg, rgba(198, 255, 61, .26) 357deg, rgba(198, 255, 61, .55) 360deg);
+  mix-blend-mode: screen; animation: sweep 7s linear infinite; }
+@keyframes sweep { to { transform: rotate(360deg); } }
+@keyframes ping { 0% { transform: scale(1); opacity: .9; } 70%, 100% { transform: scale(1.9); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .radar .sweep { animation: none; transform: rotate(48deg); }
+  html[data-mode='terminal'] .pin .ping { animation: none; transform: scale(1.35); opacity: .45; }
+}
+@media print { html[data-mode='terminal'] body::after { display: none; } }
+
+/* A mode change opens as a circle from the switch; mode.ts animates the clip. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+/* ---------- The switch ---------- */
+.mode-btn { display: inline-flex; align-items: center; gap: .5rem; min-width: 44px; min-height: 44px; padding: 0 .65rem;
+  border: 2px solid var(--ink); border-radius: 999px; background: var(--paper); color: var(--ink);
+  font: 600 14px/1 var(--body); cursor: pointer; box-shadow: 2px 2px 0 var(--shadow-c); }
+.mode-btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--shadow-c); }
+.chip4 { display: grid; grid-template-columns: repeat(2, 8px); gap: 2px; }
+.chip4 i { width: 8px; height: 8px; border-radius: 2px; background: var(--hot); outline: 1px solid var(--ink); outline-offset: -1px; }
+.mode-name { min-width: 7ch; text-align: left; }
+@media (max-width: 767px) { .mode-name { display: none; } }
+.mode-panel { position: absolute; right: 0; top: calc(100% + 10px); z-index: 40; width: 16.5rem; padding: .8rem;
+  background: var(--paper); color: var(--ink); border: 2px solid var(--ink); border-radius: 18px; box-shadow: 4px 4px 0 var(--shadow-c); }
+.mode-panel[hidden] { display: none; }
+.mode-panel fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: .45rem; }
+.mode-panel legend { font: 600 13px/1 var(--body); color: var(--muted); padding: 0; margin-bottom: .65rem; }
+.mode-panel label { position: relative; display: flex; align-items: center; gap: .75rem; min-height: 52px; padding: .35rem .8rem;
+  background: var(--paper); color: var(--ink); border: 2px solid var(--ink); border-radius: 12px; font: 500 15px/1.2 var(--body); cursor: pointer; }
+.mode-panel label:has(:checked) { box-shadow: inset 0 0 0 2px var(--signal); }
+.mode-panel label:has(:checked)::after { content: '✓'; margin-left: auto; color: var(--signal-ink); font-weight: 700; }
+.mode-panel label:has(:focus-visible) { outline: 3px solid var(--blue); outline-offset: 2px; }
+.mode-panel input { appearance: none; position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.mode-hint { font-size: 12.5px; color: var(--muted); }
+.swatches { display: inline-flex; gap: 3px; }
+.swatches i { width: 12px; height: 12px; border-radius: 3px; background: var(--hot); outline: 1px solid var(--ink); outline-offset: -1px; }
+.swatches i:nth-child(2) { background: var(--b6); }
+.swatches i:nth-child(3) { background: var(--gaming); }

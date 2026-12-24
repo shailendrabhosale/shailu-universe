@@ -15,9 +15,9 @@ export function RegionPin({ region, size = 44 }: { region: RegionKey; size?: num
   const r = REGIONS[region]
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" className="shrink-0">
-      <circle cx="26" cy="26" r="20" fill="var(--ink)" />
+      <circle cx="26" cy="26" r="20" fill="var(--shadow-c)" />
       <circle cx="23" cy="23" r="20" fill={r.color} stroke="var(--ink)" strokeWidth="2.5" />
-      <svg x="11" y="11" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+      <svg x="11" y="11" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--on-region)" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
         <path d={GLYPH[r.glyph]} />
       </svg>
     </svg>
@@ -74,7 +74,7 @@ function useReveal<T extends HTMLElement = HTMLDivElement>() {
 /** Shown in production when a section has nothing real in it yet, so map pins never lead nowhere. */
 export function ComingSoon({ what }: { what: string }) {
   return (
-    <div className="sticker inline-flex flex-wrap items-center gap-4 bg-white px-6 py-5">
+    <div className="sticker inline-flex flex-wrap items-center gap-4 bg-card px-6 py-5">
       <span className="hand text-[28px]">{what}.</span>
       <a href="#links" className="btn">Follow along <GlyphIcon name="hub" size={18} /></a>
     </div>

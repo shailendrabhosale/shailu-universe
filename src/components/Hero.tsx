@@ -33,6 +33,37 @@ function PlatformButton({ p, strong }: { p: Platform; strong?: boolean }) {
   )
 }
 
+/** Terminal mode only (CSS shows it): range rings, bearings and a sweeping beam over the contours. */
+function Radar() {
+  const rings = [110, 220, 330, 440, 550, 660, 770]
+  const ticks = Array.from({ length: 72 }, (_, i) => i * 5)
+  return (
+    <div className="layer radar" aria-hidden="true">
+      <svg viewBox="-800 -800 1600 1600">
+        <g fill="none" stroke="rgba(198,255,61,.32)" strokeWidth="1.2" vectorEffect="non-scaling-stroke">
+          {rings.map(r => <circle key={r} r={r} strokeDasharray={r % 220 ? '3 7' : undefined} />)}
+          <path d="M-800 0H800M0-800V800" />
+          <path d="M-566-566 566 566M-566 566 566-566" strokeDasharray="2 10" opacity=".6" />
+        </g>
+        <g stroke="rgba(198,255,61,.5)" strokeWidth="1.2">
+          {ticks.map(a => {
+            const t = (a * Math.PI) / 180, r0 = a % 30 ? 545 : 528
+            return <line key={a} x1={Math.sin(t) * r0} y1={-Math.cos(t) * r0} x2={Math.sin(t) * 550} y2={-Math.cos(t) * 550} />
+          })}
+        </g>
+        <g fill="rgba(198,255,61,.65)" fontFamily="var(--mono)" fontSize="15" textAnchor="middle">
+          {ticks.filter(a => a % 30 === 0).map(a => {
+            const t = (a * Math.PI) / 180
+            return <text key={a} x={Math.sin(t) * 508} y={-Math.cos(t) * 508 + 5}>{String(a).padStart(3, '0')}</text>
+          })}
+          {[220, 440, 660].map((r, i) => <text key={r} x={r + 8} y={-8} textAnchor="start">{(i + 1) * 5}km</text>)}
+        </g>
+      </svg>
+      <div className="sweep" />
+    </div>
+  )
+}
+
 /**
  * Full-screen landing: the world seen from above. Layers (back to front):
  * terrain, cloud shadows, route map, floating headline, clouds.
@@ -72,14 +103,16 @@ export function Hero() {
   return (
     <section id="top" ref={ref} className="hero relative overflow-hidden border-b-2 border-ink">
       <div className="layer terrain"><Topo className="h-full w-full" /></div>
+      <div className="layer moon" />
+      <Radar />
       <div className="layer cloud-shadows">
         {CLOUDS.map((c, i) => (
           <Cloud key={i} className="cloud shadow" style={{ top: `calc(${c.top} + 70px)`, width: c.w, animationDuration: `${c.dur}s`, animationDelay: `${c.delay}s` }} />
         ))}
       </div>
 
-      <div className="relative z-10 mx-auto max-w-[1440px] px-4 sm:px-8 pt-24 pb-16 md:pt-28 min-h-[100svh] grid gap-4 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] items-center">
-        <div className="layer-text">
+      <div className="relative mx-auto max-w-[1440px] px-4 sm:px-8 pt-24 pb-16 md:pt-28 min-h-[100svh] grid gap-4 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] items-center">
+        <div className="layer-text relative z-20">
           <p className="hand text-[28px] sm:text-[34px] leading-none text-ink halo-text -rotate-2 origin-left">hey, I'm {SITE.name}</p>
           <h1 className="headline mt-4" aria-label={SITE.headline}>
             {words.map((w, i) => (
@@ -92,7 +125,7 @@ export function Hero() {
             <a href="#links" className="btn">All links <GlyphIcon name="hub" size={18} /></a>
           </div>
         </div>
-        <div className="layer-map md:-mr-6"><WorldMap /></div>
+        <div className="layer-map relative z-10 md:-mr-6"><WorldMap /></div>
       </div>
 
       <div className="layer clouds">

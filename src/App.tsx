@@ -7,6 +7,8 @@ import { Blog } from './blog/Blog'
 import { Controller, Profile, Badge } from './art/Sketches'
 import { REGIONS, type RegionKey } from './art/regions'
 import { ProgressRail } from './components/ProgressRail'
+import { ModeSwitch } from './components/ModeSwitch'
+import { Kernel } from './logo/Kernel'
 
 const fmtDate = (iso: string | null) => {
   if (!iso) return null
@@ -21,7 +23,7 @@ const visible = <T,>(items: readonly T[], isPlaceholder: (t: T) => boolean) =>
 
 const host = (u: string) => new URL(u).host
 
-const TAG_BG: Record<Video['tag'], string> = { vlog: '#c4ebef', gaming: '#e9e5ff', hike: '#dbf1dd', short: '#ffe1e5' }
+const TAG_BG: Record<Video['tag'], string> = { vlog: 'var(--b1)', gaming: 'var(--gaming-tint)', hike: 'var(--trails-tint)', short: 'var(--streams-tint)' }
 
 const NAV = [['#gaming', 'Gaming'], ['#streams', 'Streams'], ['#vlogs', 'Vlogs'], ['#trails', 'Trails'], ['#wins', 'Wins'], ['#blog', 'Blog'], ['#links', 'Links']] as const
 
@@ -34,12 +36,9 @@ function Header() {
   }, [])
   return (
     <header className={`site-header fixed top-0 inset-x-0 z-30 border-b-2 ${top ? 'at-top' : 'bg-paper/90 backdrop-blur border-ink'}`}>
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-8 h-16 flex items-center gap-4">
-        <a href="#top" className="flex items-center gap-2 no-underline shrink-0">
-          <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
-            <rect x="2" y="2" width="22" height="22" rx="6" fill="var(--signal)" stroke="var(--ink)" strokeWidth="2" />
-            <path d="M6 18 11 9l3 5 2-3 4 7" fill="none" stroke="var(--ink)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
-          </svg>
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-8 h-16 flex items-center gap-3 sm:gap-4">
+        <a href="#top" className="brand flex items-center gap-2.5 no-underline shrink-0">
+          <Kernel play="load" />
           <span className={`font-display font-extrabold text-[20px] wide ${top ? 'halo-text' : ''}`}>{SITE.name}</span>
         </a>
         <nav aria-label="Sections" className="scroll flex-1 flex gap-1 justify-start md:justify-end">
@@ -52,6 +51,7 @@ function Header() {
             Career <GlyphIcon name="arrow" size={14} />
           </a>
         </nav>
+        <ModeSwitch />
       </div>
     </header>
   )
@@ -65,7 +65,7 @@ function About() {
         <p className="hand text-[26px] leading-none">off the clock:</p>
         <ul className="flex flex-wrap gap-3">
           {HOBBIES.map((h, i) => (
-            <li key={h} className={`${tilts[i % tilts.length]} rounded-lg border-2 border-ink px-4 py-1.5 text-[16px] font-semibold shadow-[2px_2px_0_var(--ink)]`}
+            <li key={h} className={`${tilts[i % tilts.length]} rounded-lg border-2 border-ink px-4 py-1.5 text-[16px] font-semibold shadow-[2px_2px_0_var(--shadow-c)]`}
               style={{ background: Object.values(REGIONS)[i % 6]!.tint }}>{h}</li>
           ))}
         </ul>
@@ -89,7 +89,7 @@ function Gaming() {
               <h3 className="text-[26px] sm:text-[30px] font-extrabold">{g.title}</h3>
               {g.stat ? <span className="font-display font-black text-[22px]" style={{ color: REGIONS.gaming.ink }}>{g.stat}</span> : <span />}
               <p className="text-muted flex flex-wrap items-center gap-3">
-                <span className="rounded-full bg-white border-2 border-ink px-3 py-0.5 text-[14px] font-semibold text-ink">{g.vibe}</span>
+                <span className="rounded-full bg-card border-2 border-ink px-3 py-0.5 text-[14px] font-semibold text-ink">{g.vibe}</span>
                 {g.placeholder && <PlaceholderTag />}
               </p>
             </li>
@@ -132,7 +132,7 @@ function Streams() {
             {DAYS.map(d => {
               const slots = slotsFor(d)
               return (
-                <li key={d} className={`rounded-xl border-2 border-ink p-1.5 sm:p-3 min-h-[96px] sm:min-h-[150px] ${slots.length ? 'bg-white shadow-[3px_3px_0_var(--ink)]' : 'border-dashed bg-white/40'}`}>
+                <li key={d} className={`rounded-xl border-2 border-ink p-1.5 sm:p-3 min-h-[96px] sm:min-h-[150px] ${slots.length ? 'bg-card shadow-[3px_3px_0_var(--shadow-c)]' : 'border-dashed bg-card/40'}`}>
                   <p className="font-display font-extrabold text-[13px] sm:text-[16px]">{d}</p>
                   {slots.map(s => (
                     <div key={s.time} className="mt-2">
@@ -287,7 +287,7 @@ function Links() {
         {list.map(p => (
           <li key={p.id} className={`plaque-wrap ${p.url ? '' : 'is-ph'}`}>
             <div className={`plaque ${p.url ? '' : 'plaque-ph'} flex items-center gap-3`} style={p.url ? { background: REGIONS[KIND_REGION[p.kind]].tint } : undefined}>
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border-2 border-ink text-white" style={{ background: REGIONS[KIND_REGION[p.kind]].color }}>
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border-2 border-ink text-[var(--on-region)]" style={{ background: REGIONS[KIND_REGION[p.kind]].color }}>
                 <BrandIcon name={p.icon} size={21} />
               </span>
               <div className="flex-1">
@@ -298,7 +298,7 @@ function Links() {
               </div>
               {p.url ? (
                 <button type="button" onClick={() => copy(p.id, p.url!)} aria-label={`Copy ${p.label} link`}
-                  className="min-h-11 shrink-0 rounded-full border-2 border-ink bg-paper px-3 text-[13px] font-semibold hover:bg-white">
+                  className="min-h-11 shrink-0 rounded-full border-2 border-ink bg-paper px-3 text-[13px] font-semibold hover:bg-card">
                   {copied === p.id ? 'Copied' : 'Copy'}
                 </button>
               ) : <PlaceholderTag>Add</PlaceholderTag>}
@@ -354,7 +354,7 @@ function Contact() {
 export default function App() {
   return (
     <>
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-signal focus:text-ink focus:px-4 focus:py-2 focus:rounded-full">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-signal focus:text-[var(--on-signal)] focus:px-4 focus:py-2 focus:rounded-full">
         Skip to content
       </a>
       <Header />
@@ -371,24 +371,24 @@ export default function App() {
         <Links />
         <Contact />
       </main>
-      <footer className="relative text-paper" style={{ background: '#2b2350' }}>
+      <footer className="relative" style={{ background: 'var(--foot-bg)', color: 'var(--foot-ink)' }}>
         <svg aria-hidden="true" viewBox="0 0 1440 200" preserveAspectRatio="none" className="block w-full h-[120px] sm:h-[170px]">
           <defs>
             <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#ffe3cf" /><stop offset=".55" stopColor="#ffc2a8" /><stop offset="1" stopColor="#f59f8f" />
+              <stop offset="0" stopColor="var(--dusk-1)" /><stop offset=".55" stopColor="var(--dusk-2)" /><stop offset="1" stopColor="var(--dusk-3)" />
             </linearGradient>
           </defs>
           <rect width="1440" height="200" fill="url(#dusk)" />
-          <circle cx="1120" cy="62" r="38" fill="#fff4c2" />
-          <path d="M0 200V96l120-40 110 34 170-62 130 52 120-26 170 48 160-66 140 46 110-22 210 58v80Z" fill="#e08a6f" />
-          <path d="M0 200v-60l140-30 160 32 150-44 170 40 140-26 180 36 150-34 170 26 180-28v88Z" fill="#8a5a9e" />
-          <path d="M0 200v-30l160-22 190 20 170-26 200 24 160-14 190 18 180-20 190 14v36Z" fill="#2b2350" />
+          <circle cx="1120" cy="62" r="38" fill="var(--sun-disc)" />
+          <path d="M0 200V96l120-40 110 34 170-62 130 52 120-26 170 48 160-66 140 46 110-22 210 58v80Z" fill="var(--ridge-1)" />
+          <path d="M0 200v-60l140-30 160 32 150-44 170 40 140-26 180 36 150-34 170 26 180-28v88Z" fill="var(--ridge-2)" />
+          <path d="M0 200v-30l160-22 190 20 170-26 200 24 160-14 190 18 180-20 190 14v36Z" fill="var(--foot-bg)" />
         </svg>
         <div className="mx-auto max-w-[1400px] px-4 sm:px-8 pb-10 pt-2 flex flex-wrap justify-between gap-4 text-[15px]">
           <p>© {new Date().getFullYear()} {SITE.fullName}. Mapped by hand.</p>
           <p>
             Engineering portfolio:{' '}
-            <a href={SITE.careerUrl} className="font-semibold text-[#ffd84d]" target="_blank" rel="noopener noreferrer">{host(SITE.careerUrl)}</a>
+            <a href={SITE.careerUrl} className="font-semibold text-[var(--foot-link)]" target="_blank" rel="noopener noreferrer">{host(SITE.careerUrl)}</a>
           </p>
         </div>
       </footer>

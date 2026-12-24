@@ -34,8 +34,8 @@ export function GradeMark({ grade }: { grade: Grade }) {
   return (
     <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold">
       <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-        {grade === 'easy' && <circle cx="8" cy="8" r="6.5" fill="#2c9a5a" stroke="var(--ink)" strokeWidth="1.5" />}
-        {grade === 'moderate' && <rect x="1.5" y="1.5" width="13" height="13" fill="#2e5bff" stroke="var(--ink)" strokeWidth="1.5" />}
+        {grade === 'easy' && <circle cx="8" cy="8" r="6.5" fill="var(--trails)" stroke="var(--ink)" strokeWidth="1.5" />}
+        {grade === 'moderate' && <rect x="1.5" y="1.5" width="13" height="13" fill="var(--blue)" stroke="var(--ink)" strokeWidth="1.5" />}
         {grade === 'hard' && <path d="M8 1 15 8 8 15 1 8z" fill="var(--ink)" />}
       </svg>
       {label}
@@ -48,7 +48,7 @@ function Cover({ post, className = '' }: { post: Post; className?: string }) {
   return (
     <div className={`relative overflow-hidden ${className}`} aria-hidden="true">
       <Topo seed={seedOf(post.slug)} className="absolute inset-0 h-full w-full" />
-      <div className="absolute inset-0 mix-blend-multiply" style={{ background: r.tint }} />
+      <div className="cover-tint absolute inset-0 mix-blend-multiply" style={{ background: r.tint }} />
       <svg className="absolute inset-0 h-full w-full" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice">
         <path d={`M20 ${150 - (seedOf(post.slug) % 40)} C 100 ${40 + (seedOf(post.slug) % 60)}, 200 170, 300 40`} fill="none" stroke="var(--paper)" strokeWidth="9" strokeLinecap="round" />
         <path d={`M20 ${150 - (seedOf(post.slug) % 40)} C 100 ${40 + (seedOf(post.slug) % 60)}, 200 170, 300 40`} fill="none" stroke={r.color} strokeWidth="4" strokeLinecap="round" strokeDasharray="1 9" />
@@ -96,10 +96,10 @@ function Reader({ post, onClose }: { post: Post; onClose: () => void }) {
             <div className="relative flex-1 h-6" aria-hidden="true">
               <span className="absolute top-1/2 inset-x-0 border-t-[3px] border-dotted border-ink/30" />
               <span className="absolute top-1/2 left-0 border-t-[3px] border-dotted" style={{ width: `${progress * 100}%`, borderColor: r.color }} />
-              <span className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 h-5 w-5 rounded-full border-2 border-ink bg-white grid place-items-center" style={{ left: `${progress * 100}%` }}>
+              <span className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 h-5 w-5 rounded-full border-2 border-ink bg-card grid place-items-center" style={{ left: `${progress * 100}%` }}>
                 <span className="h-2 w-2 rounded-full" style={{ background: 'var(--signal)' }} />
               </span>
-              <svg className="absolute right-0 top-1/2 -translate-y-[85%]" width="18" height="22" viewBox="0 0 18 22"><path d="M2 21V2h13l-3 4 3 4H2" fill={progress > 0.98 ? r.color : '#fff'} stroke="var(--ink)" strokeWidth="2" /></svg>
+              <svg className="absolute right-0 top-1/2 -translate-y-[85%]" width="18" height="22" viewBox="0 0 18 22"><path d="M2 21V2h13l-3 4 3 4H2" fill={progress > 0.98 ? r.color : 'var(--card)'} stroke="var(--ink)" strokeWidth="2" /></svg>
             </div>
             <span className="text-[13px] font-semibold tabular-nums w-10 text-right">{Math.round(progress * 100)}%</span>
           </div>
@@ -164,14 +164,14 @@ export function Blog() {
         <label className="relative flex-1 min-w-[220px] max-w-[420px]">
           <span className="sr-only">Search notes</span>
           <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Search notes"
-            className="w-full min-h-11 rounded-full border-2 border-ink bg-white px-5 text-[16px] shadow-[3px_3px_0_var(--ink)]" />
+            className="w-full min-h-11 rounded-full border-2 border-ink bg-card px-5 text-[16px] shadow-[3px_3px_0_var(--shadow-c)]" />
         </label>
         <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by tag">
           <button type="button" onClick={() => setTag(null)} aria-pressed={tag === null}
-            className={`rounded-full border-2 border-ink px-4 min-h-11 text-[14px] font-semibold ${tag === null ? 'bg-ink text-paper' : 'bg-white'}`}>All</button>
+            className={`rounded-full border-2 border-ink px-4 min-h-11 text-[14px] font-semibold ${tag === null ? 'bg-ink text-paper' : 'bg-card'}`}>All</button>
           {tags.map(t => (
             <button key={t} type="button" onClick={() => setTag(tag === t ? null : t)} aria-pressed={tag === t}
-              className={`rounded-full border-2 border-ink px-4 min-h-11 text-[14px] font-semibold ${tag === t ? 'bg-ink text-paper' : 'bg-white'}`}>{t}</button>
+              className={`rounded-full border-2 border-ink px-4 min-h-11 text-[14px] font-semibold ${tag === t ? 'bg-ink text-paper' : 'bg-card'}`}>{t}</button>
           ))}
         </div>
       </div>
@@ -179,7 +179,7 @@ export function Blog() {
       <ul className="mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
         {shown.map(p => (
           <li key={p.slug}>
-            <a href={`#note-${p.slug}`} className="note-card block sticker overflow-hidden bg-white no-underline h-full">
+            <a href={`#note-${p.slug}`} className="note-card block sticker overflow-hidden bg-card no-underline h-full">
               <Cover post={p} className="h-[170px] border-b-2 border-ink" />
               <div className="p-5">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">

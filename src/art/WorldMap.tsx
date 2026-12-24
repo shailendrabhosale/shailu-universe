@@ -33,16 +33,16 @@ export function useReducedMotion() {
 function Peaks({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`} stroke="var(--ink)" strokeWidth={2.2} strokeLinejoin="round" strokeLinecap="round">
-      <path d="M0 40 28 4l16 20 12-12 30 28z" fill="#e08a6f" />
-      <path d="M20 14 28 4l8 10-4 3-4-3-4 3z" fill="#fff" />
-      <path d="M50 18l6-6 6 6-3 2-3-2-3 2z" fill="#fff" />
+      <path d="M0 40 28 4l16 20 12-12 30 28z" fill="var(--b10)" />
+      <path d="M20 14 28 4l8 10-4 3-4-3-4 3z" fill="var(--snow)" />
+      <path d="M50 18l6-6 6 6-3 2-3-2-3 2z" fill="var(--snow)" />
     </g>
   )
 }
 
 function Waves({ x, y }: { x: number; y: number }) {
   return (
-    <g transform={`translate(${x} ${y})`} fill="none" stroke="#086b7c" strokeWidth={2.4} strokeLinecap="round">
+    <g transform={`translate(${x} ${y})`} fill="none" stroke="var(--vlogs-ink)" strokeWidth={2.4} strokeLinecap="round">
       <path d="M0 0c8-8 16-8 24 0s16 8 24 0 16-8 24 0" />
       <path d="M12 14c8-8 16-8 24 0s16 8 24 0" opacity=".6" />
     </g>
@@ -53,8 +53,8 @@ function Tower({ x, y }: { x: number; y: number }) {
   return (
     <g transform={`translate(${x} ${y})`} fill="none" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
       <path d="M0 40 10 0l10 40M4 24h12M2 32h16" stroke="var(--ink)" />
-      <path d="M-6 -4a14 14 0 0 1 32 0" stroke="#ef3e5c" />
-      <path d="M-14 -10a24 24 0 0 1 48 0" stroke="#ef3e5c" opacity=".6" />
+      <path d="M-6 -4a14 14 0 0 1 32 0" stroke="var(--streams)" />
+      <path d="M-14 -10a24 24 0 0 1 48 0" stroke="var(--streams)" opacity=".6" />
     </g>
   )
 }
@@ -78,9 +78,9 @@ function Legend({ x, y }: { x: number; y: number }) {
       <text x="12" y="24" className="hand" fontSize="21" fill="var(--ink)">legend</text>
       <path d="M14 44h26" stroke="var(--signal)" strokeWidth="4" strokeLinecap="round" strokeDasharray="1 7" />
       <text x="50" y="49" fontSize="13" fill="var(--ink)" fontFamily="var(--body)">the route</text>
-      <circle cx="27" cy="66" r="8" fill="#5b4bdb" stroke="var(--ink)" strokeWidth="1.5" />
+      <circle cx="27" cy="66" r="8" fill="var(--gaming)" stroke="var(--ink)" strokeWidth="1.5" />
       <text x="50" y="71" fontSize="13" fill="var(--ink)" fontFamily="var(--body)">a stop</text>
-      <circle cx="27" cy="88" r="7" fill="#fff" stroke="var(--ink)" strokeWidth="2" />
+      <circle cx="27" cy="88" r="7" fill="var(--token)" stroke="var(--ink)" strokeWidth="2" />
       <circle cx="27" cy="88" r="3.5" fill="var(--signal)" />
       <text x="50" y="93" fontSize="13" fill="var(--ink)" fontFamily="var(--body)">you, exploring</text>
     </g>
@@ -112,10 +112,11 @@ export function WorldMap() {
         return (
           <a key={w.href} href={w.href} className="pin" aria-label={`${r.name}: ${w.note}`}>
             <g transform={`translate(${w.x} ${w.y})`}>
+              <circle className="ping" r="31" fill="none" stroke={r.color} strokeWidth="2.5" />
               <g className="lift">
-                <circle cx="4" cy="4" r="31" fill="var(--ink)" />
+                <circle cx="4" cy="4" r="31" fill="var(--shadow-c)" />
                 <circle className="face" r="31" fill={r.color} stroke="var(--ink)" strokeWidth="2.5" />
-                <svg x={-16} y={-16} width={32} height={32} viewBox="0 0 24 24" fill="none" stroke="#fff"
+                <svg x={-16} y={-16} width={32} height={32} viewBox="0 0 24 24" fill="none" stroke="var(--on-region)"
                   strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d={GLYPH[r.glyph]} />
                 </svg>
@@ -131,7 +132,7 @@ export function WorldMap() {
       {/* the player: a game token walking the route */}
       {!reduced && (
         <g aria-hidden="true">
-          <circle r="12" fill="#fff" stroke="var(--ink)" strokeWidth="2.5" />
+          <circle r="12" fill="var(--token)" stroke="var(--ink)" strokeWidth="2.5" />
           <circle r="6" fill="var(--signal)" />
           <animateMotion dur="18s" repeatCount="indefinite" path={ROUTE_D} />
         </g>

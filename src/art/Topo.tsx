@@ -12,10 +12,8 @@ const H = 84
 const SCALE = 10 // output viewBox is 1600 x 840
 
 // Sea -> shore -> meadows -> sand -> clay -> rock -> snow. Index 0 is the sea (background).
-export const BANDS = [
-  '#9fd8e6', '#c4ebef', '#f4ecc9', '#d3ecc4', '#b5e0aa', '#97d19b',
-  '#c9e29a', '#f1d98b', '#f5c07e', '#eda274', '#e08a6f', '#cdb3dd', '#e3d6f0', '#f4eef9',
-] as const
+// Colours come from the active colour mode (src/modes.css: --b0 .. --b13).
+export const BANDS = Array.from({ length: 14 }, (_, i) => `var(--b${i})`)
 
 function rng(seed: number) {
   return () => {
@@ -68,7 +66,7 @@ export function Topo({ seed = 11, className, tinted = true }: { seed?: number; c
       {tinted && <rect width={W * SCALE} height={H * SCALE} fill={BANDS[0]} />}
       {tinted && layers.map((l, i) => <path key={`f${i}`} d={l.d} fill={l.fill} fillRule="evenodd" />)}
       {layers.map((l, i) => (
-        <path key={`s${i}`} d={l.d} fill="none" stroke={tinted ? 'rgba(22,36,27,.22)' : 'var(--contour)'}
+        <path key={`s${i}`} d={l.d} fill="none" className="topo-line" stroke={tinted ? 'var(--topo-line)' : 'var(--contour)'}
           strokeWidth={l.major ? 1.8 : 0.9} vectorEffect="non-scaling-stroke" />
       ))}
     </svg>
