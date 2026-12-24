@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { POSTS, type Grade, type Post, type Block } from '../data/blog'
 import { REGIONS } from '../art/regions'
 import { Topo } from '../art/Topo'
-import { Section, PlaceholderTag, SHOW_PLACEHOLDERS } from '../components/ui'
+import { Section, PlaceholderTag, SHOW_PLACEHOLDERS, ComingSoon } from '../components/ui'
 import { Blocks } from './Blocks'
 import { plain } from './inline'
 
@@ -152,7 +152,11 @@ export function Blog() {
   }, [])
 
   const close = useCallback(() => { location.hash = 'blog' }, [])
-  if (posts.length === 0) return null
+  if (posts.length === 0) return (
+    <Section id="blog" region="blog" kicker="stop six: the lookout point" title="Field notes">
+      <ComingSoon what="The first note is being written" />
+    </Section>
+  )
   return (
     <Section id="blog" region="blog" kicker="stop six: the lookout point" title="Field notes"
       lead="Tech notes from the lookout. Not just reading: each one has things to play with, quizzes and demos you can poke.">

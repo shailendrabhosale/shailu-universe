@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { SITE, PLATFORMS, GAMING, STREAM, VIDEOS, TRAILS, MILESTONES, HOBBIES, type Platform, type Video } from './data/site'
 import { BrandIcon, GlyphIcon } from './components/Icon'
-import { Section, PlaceholderTag, SHOW_PLACEHOLDERS } from './components/ui'
+import { Section, PlaceholderTag, SHOW_PLACEHOLDERS, ComingSoon } from './components/ui'
 import { Hero } from './components/Hero'
 import { Blog } from './blog/Blog'
 import { Controller, Profile, Badge } from './art/Sketches'
@@ -83,7 +83,7 @@ function Gaming() {
   return (
     <Section id="gaming" region="gaming" kicker="stop one: gaming grounds" title="What I'm playing" lead="The games on rotation and how I play them.">
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] items-center">
-        <ol className="grid">
+        {games.length === 0 ? <div><ComingSoon what="The game list drops soon" /></div> : <ol className="grid">
           {games.map(g => (
             <li key={g.title} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 items-baseline border-b-2 border-dashed border-ink/30 py-5 first:pt-0">
               <h3 className="text-[26px] sm:text-[30px] font-extrabold">{g.title}</h3>
@@ -94,7 +94,7 @@ function Gaming() {
               </p>
             </li>
           ))}
-        </ol>
+        </ol>}
         <figure className="m-0">
           <Controller />
         </figure>
@@ -192,7 +192,11 @@ function VideoCard({ v }: { v: Video }) {
 function Vlogs() {
   const vids = visible(VIDEOS, v => !v.youtubeId)
   const reel = useRef<HTMLDivElement>(null)
-  if (vids.length === 0) return null
+  if (vids.length === 0) return (
+    <Section id="vlogs" region="vlogs" tinted={false} kicker="stop three: vlog coast" title="Films and clips">
+      <ComingSoon what="The first film is in the edit" />
+    </Section>
+  )
   const move = (dir: 1 | -1) => {
     const el = reel.current
     if (!el) return
@@ -220,7 +224,11 @@ function Vlogs() {
 
 function Trails() {
   const trails = visible(TRAILS, t => !!t.placeholder)
-  if (trails.length === 0) return null
+  if (trails.length === 0) return (
+    <Section id="trails" region="trails" kicker="stop four: the trailhead" title="Trails and summits">
+      <ComingSoon what="The first trek log is on its way" />
+    </Section>
+  )
   return (
     <Section id="trails" region="trails" kicker="stop four: the trailhead" title="Trails and summits" lead="Treks logged, summits reached, and the next climb on the list.">
       <div className="sticker overflow-hidden">

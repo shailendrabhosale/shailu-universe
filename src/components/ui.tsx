@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { REGIONS, type RegionKey } from '../art/regions'
-import { GLYPH } from './Icon'
+import { GLYPH, GlyphIcon } from './Icon'
 
 /**
  * Placeholders show in dev and previews, and are hidden in production builds,
@@ -70,3 +70,14 @@ function useReveal<T extends HTMLElement = HTMLDivElement>() {
   }, [])
   return ref
 }
+
+/** Shown in production when a section has nothing real in it yet, so map pins never lead nowhere. */
+export function ComingSoon({ what }: { what: string }) {
+  return (
+    <div className="sticker inline-flex flex-wrap items-center gap-4 bg-white px-6 py-5">
+      <span className="hand text-[28px]">{what}.</span>
+      <a href="#links" className="btn">Follow along <GlyphIcon name="hub" size={18} /></a>
+    </div>
+  )
+}
+
