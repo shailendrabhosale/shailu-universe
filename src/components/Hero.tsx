@@ -56,7 +56,7 @@ function Radar() {
             const t = (a * Math.PI) / 180
             return <text key={a} x={Math.sin(t) * 508} y={-Math.cos(t) * 508 + 5}>{String(a).padStart(3, '0')}</text>
           })}
-          {[220, 440, 660].map((r, i) => <text key={r} x={r + 8} y={-8} textAnchor="start">{(i + 1) * 5}km</text>)}
+          {[220, 440, 660].map((r, i) => <text key={r} className="radar-km" x={8} y={-r + 20} textAnchor="start">{(i + 1) * 5}km</text>)}
         </g>
       </svg>
       <div className="sweep" />

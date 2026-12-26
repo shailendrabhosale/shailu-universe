@@ -152,7 +152,11 @@ html[data-mode='terminal'] .hero .topo-line { filter: drop-shadow(0 0 1.5px rgba
 
 /* Radar: drawn only in terminal mode. Under reduced motion the beam stands still. */
 .hero .radar, .pin .ping { display: none; }
-html[data-mode='terminal'] .hero .radar { display: block; }
+html[data-mode='terminal'] .hero .radar { display: block;
+  /* fade the scope out under the fixed header, so bearing labels never sit behind the logo or the switch */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0 64px, #000 120px); mask-image: linear-gradient(to bottom, transparent 0 64px, #000 120px); }
+html[data-mode='terminal'] .map-legend text:not(.hand) { font-size: 11px; letter-spacing: -.02em; }
+@media (max-width: 767px) { .radar .radar-km { display: none; } }
 html[data-mode='terminal'] .pin .ping { display: block; transform-box: fill-box; transform-origin: center; animation: ping 2.6s ease-out infinite; }
 .radar svg { position: absolute; left: 50%; top: 50%; width: 160vmax; height: 160vmax; transform: translate(-50%, -50%); }
 .radar .sweep { position: absolute; left: 50%; top: 50%; width: 160vmax; height: 160vmax; margin: -80vmax 0 0 -80vmax; border-radius: 50%;
